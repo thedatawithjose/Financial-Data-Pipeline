@@ -153,7 +153,7 @@ class BinanceDataProvider:
         """
         # Generate dates
         if interval == "1h":
-            dates = pd.date_range(start=start_date, end=end_date, freq="H", tz=pytz.UTC)
+            dates = pd.date_range(start=start_date, end=end_date, freq="h", tz=pytz.UTC)
         else:  # Default to 1m
             dates = pd.date_range(
                 start=start_date, end=end_date, freq="min", tz=pytz.UTC

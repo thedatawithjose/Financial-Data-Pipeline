@@ -98,7 +98,7 @@ class DataArchiver:
         end_date = pd.to_datetime(end_date)
 
         # Generate list of year/month combinations to check
-        dates = pd.date_range(start_date, end_date, freq="M")
+        dates = pd.date_range(start_date, end_date, freq="ME")
         dfs = []
 
         for date in dates:
