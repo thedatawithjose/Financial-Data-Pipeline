@@ -4,7 +4,7 @@
   "pipeline_config": {
     "provider": "bybit",
     "assets": [
-      {"symbol": "BTCUSDT", "timeframe": "D"},
+      {"symbol": "BTCUSDT", "timeframe": "1d"},
       {"symbol": "ETHUSDT", "timeframe": "4h"},
       {"symbol": "BNBUSDT", "timeframe": "1h"},
       {"symbol": "SOLUSDT", "timeframe": "15m"},
@@ -16,7 +16,7 @@
     "end_date": "2025-01-01",
     "save_files": true,
     "store_db": false,
-    "store_postgresql": true,
+    "store_postgresql": false,
     "splits": {
       "train_test_split": {
         "test_size": 0.25,

@@ -135,7 +135,7 @@ class BybitDownloader:
                     "turnover",
                 ],
             )
-            df["timestamp"] = pd.to_datetime(df["timestamp"], unit="ms")
+            df["timestamp"] = pd.to_datetime(df["timestamp"].astype("int64"), unit="ms")
             df.set_index("timestamp", inplace=True)
             for col in ["open", "high", "low", "close", "volume", "turnover"]:
                 df[col] = df[col].astype(float)

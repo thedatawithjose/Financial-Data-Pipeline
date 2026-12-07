@@ -8,16 +8,17 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "pandas>=2.0.0",
+    "pandas>=2.2.0",
     "numpy>=1.20.0",
     "requests>=2.28.0",
+    "pytz>=2023.3",
+    "python-dotenv>=1.0.0",
     "matplotlib>=3.5.0",
     "psycopg2-binary>=2.9.0",
     "sqlalchemy>=2.0.0",
     "pytest>=7.0.0",
     "notebook>=6.4.0",
-    "scikit-learn>=1.0.0",
-    "pathlib>=1.0.1"
+    "scikit-learn>=1.0.0"
 ]
 
 [build-system]

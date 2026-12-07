@@ -66,8 +66,18 @@ def main():
         pipeline_config = PipelineConfig(config_path)
         pipeline = CryptoPipeline(pipeline_config.get())
         results = pipeline.run_pipeline(pipeline_params)
-        logging.info("Pipeline executed successfully.")
-        logging.info(f"Results: {results}")
+        # run_pipeline returns one result per asset, or a single result dict.
+        per_asset = results if "success" not in results else {"run": results}
+        failed = {
+            name: r.get("errors")
+            for name, r in per_asset.items()
+            if not r.get("success")
+        }
+        logging.info(f"Assets processed: {len(per_asset)}, failed: {len(failed)}")
+        for name, errors in failed.items():
+            logging.error(f"{name} failed: {errors}")
+        if failed:
+            sys.exit(1)
     except Exception as e:
         logging.error(f"Pipeline execution failed: {e}", exc_info=True)
         sys.exit(1)

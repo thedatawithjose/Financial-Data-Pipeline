@@ -133,8 +133,8 @@ class TestTimeframeAggregator:
         ta = TimeframeAggregator()
 
         # Test valid timeframes
-        assert ta.validate_timeframe("1m") == "1T"
-        assert ta.validate_timeframe("1h") == "1H"
+        assert ta.validate_timeframe("1m") == "1min"
+        assert ta.validate_timeframe("1h") == "1h"
         assert ta.validate_timeframe("1d") == "1D"
 
         # Test invalid timeframe
@@ -146,7 +146,7 @@ class TestTimeframeAggregator:
         ta = TimeframeAggregator()
 
         # Test 1-hour aggregation
-        hourly = ta.aggregate_ohlcv(sample_ohlcv_data, "1H")
+        hourly = ta.aggregate_ohlcv(sample_ohlcv_data, "1h")
 
         assert isinstance(hourly, pd.DataFrame)
         assert all(

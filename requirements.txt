@@ -1,5 +1,8 @@
-pandas
+pandas>=2.2
 numpy
+requests
+pytz
+python-dotenv
 matplotlib
 psycopg2-binary
 sqlalchemy
