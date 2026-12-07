@@ -408,29 +408,30 @@ class CryptoPipeline:
                     logger.error(
                         f"Validation errors: {process_result['report']['errors']}"
                     )
+                return results
             cleaned_data = process_result["data"]
             validation_report = process_result["report"]
             datasets = {"full": cleaned_data}
-            try:
-                logger.info(
-                    "Upserting cleaned 'full' dataset into TimescaleDB (PostgreSQL)..."
-                )
-                from data_etl.storage.timeseries_db import TimeSeriesDB
+            if pipeline_config.get("store_db", False):
+                try:
+                    logger.info("Upserting cleaned 'full' dataset into TimescaleDB...")
+                    from data_etl.storage.timeseries_db import TimeSeriesDB
 
-                db_cfg = (
-                    self.db_config
-                    if hasattr(self, "db_config")
-                    else EXAMPLE_CONFIG["db_config"]
-                )
-                tsdb = TimeSeriesDB(db_cfg)
-                tsdb.connect()
-                tsdb.upsert_ohlcv_data(cleaned_data, table_name="ohlcv_data")
-                tsdb.disconnect()
-                logger.info(
-                    "✅ Real cleaned data upserted into TimescaleDB (table: ohlcv_data)"
-                )
-            except Exception as e:
-                logger.error(f"Failed to upsert cleaned data into TimescaleDB: {e}")
+                    tsdb = TimeSeriesDB(self.db_config)
+                    tsdb.connect()
+                    upserted = tsdb.upsert_ohlcv_data(
+                        cleaned_data, table_name="ohlcv_data"
+                    )
+                    tsdb.disconnect()
+                    if upserted:
+                        logger.info(
+                            "Cleaned data upserted into TimescaleDB (ohlcv_data)"
+                        )
+                    else:
+                        results["errors"].append("TimescaleDB upsert failed")
+                except Exception as e:
+                    logger.error(f"Failed to upsert cleaned data into TimescaleDB: {e}")
+                    results["errors"].append(f"TimescaleDB upsert failed: {e}")
             if pipeline_config.get("splits"):
                 split_datasets = self.split_data(
                     cleaned_data, pipeline_config["splits"]
@@ -476,10 +477,25 @@ class CryptoPipeline:
                 "file_paths": file_paths,
                 "dataset_ids": dataset_ids,
             }
-            self.metadata_manager.store_metadata(metadata_info)
+            if "full" in file_paths:
+                self.metadata_manager.save_metadata(
+                    csv_path=file_paths["full"],
+                    symbol=symbol,
+                    interval=timeframe,
+                    num_records=len(cleaned_data),
+                    data_source=provider,
+                    extra_fields={
+                        "start_date": start_date,
+                        "end_date": end_date,
+                        "splits": list(datasets.keys()),
+                        "file_paths": file_paths,
+                        "dataset_ids": dataset_ids,
+                    },
+                    df=cleaned_data,
+                )
             results.update(
                 {
-                    "success": True,
+                    "success": not results["errors"],
                     "datasets": {name: len(data) for name, data in datasets.items()},
                     "metadata": metadata_info,
                     "validation_report": validation_report,
